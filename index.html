@@ -4,6 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Battle Tanks - Tactical Armor Combat Simulator</title>
+  <!-- Google tag (gtag.js): the same property as zerosparse.com. Loads only on
+       zerosparse.com (not the local dev server), and not when the browser
+       sends Global Privacy Control. -->
+  <script>
+    if (/(^|\.)zerosparse\.com$/.test(location.hostname) && !navigator.globalPrivacyControl) {
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){ dataLayer.push(arguments); }
+      var gaScript = document.createElement('script');
+      gaScript.async = true;
+      gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-NJRPMQ0YSF';
+      document.head.appendChild(gaScript);
+      gtag('js', new Date());
+      gtag('config', 'G-NJRPMQ0YSF');
+    }
+  </script>
   <meta name="description" content="High-performance, ultra-smooth 3D browser tank combat simulator. Zero lag, crisp arcade physics, and devastating armored warfare." />
   <meta name="theme-color" content="#0e1118" />
 
