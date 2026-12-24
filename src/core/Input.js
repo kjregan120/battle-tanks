@@ -16,6 +16,8 @@ export class Input {
     this.isShooting = false;
     this.isBoosting = false;
     this.wantsFire = false; // single click trigger
+    this.isFiringMissiles = false; // right mouse button held
+    this.wantsMissile = false; // single right click
 
     // Aim position in 3D world space (on ground plane Y = 0)
     this.aimPoint = new THREE.Vector3(0, 0, 0);
@@ -84,6 +86,8 @@ export class Input {
       this.isShooting = false;
       this.isBoosting = false;
       this.wantsFire = false;
+      this.isFiringMissiles = false;
+      this.wantsMissile = false;
     });
 
     document.addEventListener('visibilitychange', () => {
@@ -93,6 +97,8 @@ export class Input {
         this.moveY = 0;
         this.isShooting = false;
         this.isBoosting = false;
+        this.isFiringMissiles = false;
+        this.wantsMissile = false;
       }
     });
 
@@ -121,13 +127,14 @@ export class Input {
         this.isShooting = true;
         this.wantsFire = true;
       } else if (e.button === 2) {
-        this.isBoosting = true;
+        this.isFiringMissiles = true;
+        this.wantsMissile = true;
       }
     });
 
     window.addEventListener('mouseup', (e) => {
       if (e.button === 0) this.isShooting = false;
-      if (e.button === 2) this.isBoosting = false;
+      if (e.button === 2) this.isFiringMissiles = false;
     });
 
     window.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -309,6 +316,12 @@ export class Input {
       const k = Math.min(1, 34 / (Math.hypot(dx, dy) || 1));
       knob.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
     }
+  }
+
+  consumeMissile() {
+    const fired = this.wantsMissile;
+    this.wantsMissile = false;
+    return fired;
   }
 
   consumeFire() {

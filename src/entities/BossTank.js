@@ -52,9 +52,10 @@ export class BossTank {
     this.buildProceduralBoss();
 
     // Heavy crimson spotlight / core
-    this.eyeLight = new THREE.PointLight(0xff1122, 6.0, 45);
-    this.eyeLight.position.set(0, 3.2, 0);
-    this.group.add(this.eyeLight);
+    this.eyeGlow = new THREE.Object3D();
+    this.eyeGlow.position.set(0, 3.2, 0);
+    this.eyeGlow.userData.glow = { color: 0xff1122, intensity: 6.0, distance: 45, priority: true };
+    this.group.add(this.eyeGlow);
 
     this.group.visible = false;
     this.scene.add(this.group);

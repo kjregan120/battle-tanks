@@ -16,8 +16,14 @@ export class HUD {
     this.onNextInspectStation = null;
     this.onToggleFullscreen = null;
 
+    this.startRequested = false;
+
     this.setupDOM();
     this.setupMinimap();
+  }
+
+  hideStartScreen() {
+    this.elements.modalStart.style.display = 'none';
   }
 
   setupDOM() {
@@ -313,7 +319,10 @@ export class HUD {
     // Button event bindings & Start trigger
     const triggerStart = () => {
       if (this.elements.modalStart && this.elements.modalStart.style.display !== 'none') {
-        this.elements.modalStart.style.display = 'none';
+        // Pressed before the tanks have loaded: main.js starts the battle once they are ready
+        if (this.startRequested) return;
+        this.startRequested = true;
+        document.getElementById('btn-start-game').textContent = 'LOADING...';
         if (this.onStart) this.onStart();
         window.focus();
       }

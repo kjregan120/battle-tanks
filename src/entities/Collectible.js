@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 
 export class CollectibleManager {
-  constructor(scene, assetManager, soundManager, particleSystem) {
+  constructor(scene, assetManager, soundManager, particleSystem, glowLights) {
+    this.glowLights = glowLights;
     this.scene = scene;
     this.assets = assetManager;
     this.sound = soundManager;
@@ -27,14 +28,12 @@ export class CollectibleManager {
     if (type === 'gear') color = 0xffaa22;
     if (type === 'circuit') color = 0xcc44ff;
 
-    const light = new THREE.PointLight(color, 2.5, 6);
-    model.add(light);
-
     this.scene.add(model);
 
     this.items.push({
       type,
       model,
+      glow: { color, intensity: 2.5, distance: 6 },
       position: new THREE.Vector3(x, 0.7, z),
       baseY: 0.7,
       alive: true,
@@ -78,6 +77,10 @@ export class CollectibleManager {
         }
       }
     }
+  }
+
+  addGlows() {
+    for (const item of this.items) this.glowLights.add(item.model.position, item.glow);
   }
 
   clearAll() {

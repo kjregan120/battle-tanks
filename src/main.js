@@ -7,6 +7,7 @@ import { Input } from './core/Input.js';
 import { AssetManager } from './managers/AssetManager.js';
 import { SoundManager } from './managers/SoundManager.js';
 import { BollywoodMusic } from './audio/BollywoodMusic.js';
+import { GlowLights } from './world/GlowLights.js';
 import { ParticleSystem } from './world/Particles.js';
 import { Arena } from './world/Arena.js';
 import { BulletSystem } from './entities/Bullet.js';
@@ -30,9 +31,10 @@ class Game {
     this.music = new BollywoodMusic(this.sound);
     this.assets = new AssetManager(this.engine.renderer);
     this.particles = new ParticleSystem(this.engine.scene);
+    this.glowLights = new GlowLights(this.engine.scene);
     this.props = new PropManager(this.engine.scene, this.assets, this.particles, this.sound);
-    this.bullets = new BulletSystem(this.engine.scene, this.assets, this.particles, this.sound);
-    this.collectibles = new CollectibleManager(this.engine.scene, this.assets, this.sound, this.particles);
+    this.bullets = new BulletSystem(this.engine.scene, this.assets, this.particles, this.sound, this.glowLights);
+    this.collectibles = new CollectibleManager(this.engine.scene, this.assets, this.sound, this.particles, this.glowLights);
 
     // 2. Entities (Instantiated after assets load)
     this.player = null;
@@ -46,6 +48,8 @@ class Game {
     this.input = new Input(this.canvas, this.engine.camera);
 
     // 4. Game State
+    this.isReady = false; // models loaded and field built
+    this.startWhenReady = false;
     this.isRunning = false;
     this.wave = 1;
     this.maxWaves = 5;
@@ -197,11 +201,20 @@ class Game {
     this.collectibles.spawn('circuit', -120, 25);
     this.collectibles.spawn('gear', 110, -25);
 
+    this.isReady = true;
+    if (this.startWhenReady) this.startBattle();
+
     // 5. Start RAF loop
     requestAnimationFrame((t) => this.loop(t));
   }
 
   startBattle() {
+    if (!this.isReady) {
+      this.startWhenReady = true;
+      return;
+    }
+    this.hud.hideStartScreen();
+
     this.wave = 1;
     this.score = 0;
     this.kills = 0;
@@ -579,6 +592,14 @@ class Game {
 
     // 9. Update Particles & VFX
     this.particles.update(dt);
+
+    // 9b. Share the glow lights between the nearest shells, pickups, boss and cockpit
+    this.bullets.addGlows();
+    this.collectibles.addGlows();
+    this.glowLights.addObject(this.player.interiorLight, this.player.interiorGroup.visible);
+    this.glowLights.addObject(this.player.dashGlow, this.player.interiorGroup.visible);
+    this.glowLights.addObject(this.boss.eyeGlow, this.boss.group.visible);
+    this.glowLights.update(this.player.position);
 
     // 10. Update Arena environment (water animation)
     if (this.arena) {

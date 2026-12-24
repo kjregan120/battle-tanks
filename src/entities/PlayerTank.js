@@ -509,13 +509,15 @@ export class PlayerTank {
     this.interiorGroup.add(ext);
 
     // Bright Realistic Interior Lighting (so every minute detail is clearly visible!)
-    this.interiorLight = new THREE.PointLight(0xfff2dd, 6.5, 8.0);
+    this.interiorLight = new THREE.Object3D();
+    this.interiorLight.userData.glow = { color: 0xfff2dd, intensity: 6.5, distance: 8, priority: true };
     this.interiorLight.position.set(0.2, 0.5, 0);
     this.interiorGroup.add(this.interiorLight);
 
-    const dashGlow = new THREE.PointLight(0x00e5ff, 2.4, 4.0);
-    dashGlow.position.set(0.9, 0.15, 0);
-    this.interiorGroup.add(dashGlow);
+    this.dashGlow = new THREE.Object3D();
+    this.dashGlow.userData.glow = { color: 0x00e5ff, intensity: 2.4, distance: 4, priority: true };
+    this.dashGlow.position.set(0.9, 0.15, 0);
+    this.interiorGroup.add(this.dashGlow);
 
     this.torsoGroup.add(this.interiorGroup);
   }
@@ -847,8 +849,9 @@ export class PlayerTank {
       this.shoot();
     }
 
-    // Secondary Weapon: Mech Homing Missiles (on Right Click or secondary trigger)
-    if (this.mode === 'mech' && input.isBoosting && this.missileTimer <= 0) {
+    // Secondary Weapon: Mech Homing Missiles (right click, Shift or the BOOST button)
+    const wantsMissiles = input.consumeMissile() || input.isFiringMissiles || input.isBoosting;
+    if (this.mode === 'mech' && wantsMissiles && this.missileTimer <= 0) {
       this.launchMissiles();
     }
   }

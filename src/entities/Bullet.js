@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 
 export class BulletSystem {
-  constructor(scene, assetManager, particleSystem, soundManager) {
+  constructor(scene, assetManager, particleSystem, soundManager, glowLights) {
+    this.glowLights = glowLights;
     this.scene = scene;
     this.assets = assetManager;
     this.particles = particleSystem;
@@ -26,15 +27,12 @@ export class BulletSystem {
       const mesh = new THREE.Mesh(shellGeo, playerMat);
       mesh.visible = false;
 
-      // Glow light
-      const light = new THREE.PointLight(0x55d6ff, 1.2, 8);
-      mesh.add(light);
-
       this.scene.add(mesh);
 
       this.bullets.push({
         mesh,
-        light,
+        // Lit by the shared pool in GlowLights.js
+        glow: { color: 0x55d6ff, intensity: 1.2, distance: 8 },
         active: false,
         isPlayer: true,
         isMissile: false,
@@ -73,26 +71,26 @@ export class BulletSystem {
 
         if (isMissile) {
           b.mesh.material = b.materials.missile;
-          b.light.color.setHex(0xff5511);
-          b.light.intensity = 2.5;
+          b.glow.color = 0xff5511;
+          b.glow.intensity = 2.5;
           b.mesh.scale.set(1.4, 1.4, 1.8);
           b.radius = 0.5;
         } else if (isPlayer) {
           b.mesh.material = b.materials.player;
-          b.light.color.setHex(0x55d6ff);
-          b.light.intensity = 1.5;
+          b.glow.color = 0x55d6ff;
+          b.glow.intensity = 1.5;
           b.mesh.scale.set(1.0, 1.0, 1.3);
           b.radius = 0.35;
         } else if (isBoss) {
           b.mesh.material = b.materials.boss;
-          b.light.color.setHex(0xffaa00);
-          b.light.intensity = 3.0;
+          b.glow.color = 0xffaa00;
+          b.glow.intensity = 3.0;
           b.mesh.scale.set(1.8, 1.8, 2.0);
           b.radius = 0.6;
         } else {
           b.mesh.material = b.materials.enemy;
-          b.light.color.setHex(0xff4433);
-          b.light.intensity = 1.2;
+          b.glow.color = 0xff4433;
+          b.glow.intensity = 1.2;
           b.mesh.scale.set(0.9, 0.9, 1.1);
           b.radius = 0.35;
         }
@@ -191,6 +189,12 @@ export class BulletSystem {
       }
 
       if (hitSomething) continue;
+    }
+  }
+
+  addGlows() {
+    for (const b of this.bullets) {
+      if (b.active) this.glowLights.add(b.pos, b.glow);
     }
   }
 
