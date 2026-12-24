@@ -1,7 +1,7 @@
 /**
  * CombatAudioEngine - Aggressive Phonk, Russian Drift Phonk & Action Soundtrack Engine
- * Features high-octane combat tracks (Middle of the Night, DVRST, Kordhell, Interworld, MoonDeity)
- * with real-time Web Audio Equalizer and procedural 808 Phonk Cowbell / Bass synthesizer fallback.
+ * Original high-octane combat tracks generated live by an 808 Phonk Cowbell / Bass synthesizer,
+ * with real-time Web Audio Equalizer.
  */
 export class BollywoodMusic {
   constructor(soundManager) {
@@ -9,60 +9,52 @@ export class BollywoodMusic {
     this.ctx = null;
     this.gainNode = null;
     this.analyser = null;
-    this.mediaSource = null;
-    this.audioEl = null;
     this.isPlaying = false;
-    this.volume = 0.85;
+    this.volume = 0.65;
     this.isMuted = false;
 
-    // Track metadata with aggressive Phonk and action soundtracks
+    // Original tracks, generated live by the synthesizer below (no recordings)
     this.tracks = [
       {
         id: 0,
-        title: "ELLEY DUHÉ - MIDDLE OF THE NIGHT",
-        file: "/assets/music/middle-of-the-night.mp3",
+        title: "IRON THUNDER",
         bpm: 145,
         scale: [220, 246.94, 261.63, 293.66, 329.63, 349.23, 392.0, 440],
-        melodyPattern: [0, 2, 4, 3, 2, 0, 4, 5, 4, 3, 2, 0, 3, 2, 0, -1]
+        melodyPattern: [0, -1, 4, 0, 6, -1, 4, 2, 0, -1, 3, 0, 5, 4, -1, 2]
       },
       {
         id: 1,
-        title: "DVRST - CLOSE EYES (RUSSIAN PHONK)",
-        file: "/assets/music/dvrst-close-eyes.mp3",
+        title: "MIDNIGHT TREADS",
         bpm: 130,
         scale: [164.81, 185.00, 196.00, 220.00, 246.94, 261.63, 293.66, 329.63],
-        melodyPattern: [0, 2, 3, 2, 0, 5, 4, 3, 2, 3, 5, 4, 2, 0, 2, 3]
+        melodyPattern: [0, 0, -1, 5, -1, 4, 0, -1, 2, 2, -1, 6, -1, 5, 2, -1]
       },
       {
         id: 2,
-        title: "KORDHELL - MURDER IN MY MIND",
-        file: "/assets/music/kordhell-murder-in-my-mind.mp3",
+        title: "REDLINE",
         bpm: 140,
         scale: [130.81, 146.83, 155.56, 174.61, 196.00, 207.65, 233.08, 261.63],
-        melodyPattern: [0, 0, 3, 4, 3, 0, 1, 0, 4, 4, 5, 6, 5, 4, 3, 1]
+        melodyPattern: [7, -1, 0, 0, 5, -1, 0, 4, -1, 0, 2, -1, 4, 5, -1, 0]
       },
       {
         id: 3,
-        title: "INTERWORLD - METAMORPHOSIS",
-        file: "/assets/music/interworld-metamorphosis.mp3",
+        title: "CHROME STORM",
         bpm: 135,
         scale: [146.83, 164.81, 174.61, 196.00, 220.00, 246.94, 261.63, 293.66],
-        melodyPattern: [0, 2, 4, 0, 2, 4, 5, 4, 2, 4, 2, 0, 4, 2, 0, 2]
+        melodyPattern: [0, 3, -1, 0, 6, -1, 5, -1, 0, 3, -1, 0, 7, 6, -1, 4]
       },
       {
         id: 4,
-        title: "MOONDEITY X INTERWORLD - ONE CHANCE",
-        file: "/assets/music/moondeity-one-chance.mp3",
+        title: "LAST STAND",
         bpm: 138,
         scale: [110.00, 123.47, 130.81, 146.83, 164.81, 174.61, 196.00, 220.00],
-        melodyPattern: [0, 3, 5, 3, 0, 4, 3, 0, 5, 4, 3, 2, 0, 3, 2, 0]
+        melodyPattern: [4, -1, 4, 2, -1, 0, -1, 7, 4, -1, 4, 5, -1, 2, 0, -1]
       }
     ];
 
     this.currentTrackIndex = 0;
     this.step = 0;
     this.proceduralTimer = null;
-    this.useProcedural = false;
     this.audioVisualizerData = new Uint8Array(16);
 
     // Dialogue quotes for announcer
@@ -88,18 +80,6 @@ export class BollywoodMusic {
 
     this.gainNode.connect(this.analyser);
     this.analyser.connect(this.ctx.destination);
-
-    // Create native audio element for MP3 streaming
-    this.audioEl = new Audio();
-    this.audioEl.crossOrigin = 'anonymous';
-    this.audioEl.loop = true;
-
-    try {
-      this.mediaSource = this.ctx.createMediaElementSource(this.audioEl);
-      this.mediaSource.connect(this.gainNode);
-    } catch (e) {
-      console.warn('MediaElementSource creation warning:', e);
-    }
   }
 
   play() {
@@ -109,27 +89,11 @@ export class BollywoodMusic {
     }
 
     this.isPlaying = true;
-    const track = this.getCurrentTrack();
-
-    if (this.audioEl && track.file && !this.useProcedural) {
-      if (this.audioEl.src !== window.location.origin + track.file && !this.audioEl.src.endsWith(track.file)) {
-        this.audioEl.src = track.file;
-      }
-      this.audioEl.play().catch((err) => {
-        console.warn('Audio play error, falling back to procedural synthesizer:', err);
-        this.useProcedural = true;
-        this.startProcedural();
-      });
-    } else {
-      this.startProcedural();
-    }
+    this.startProcedural();
   }
 
   pause() {
     this.isPlaying = false;
-    if (this.audioEl) {
-      this.audioEl.pause();
-    }
     if (this.proceduralTimer) {
       clearTimeout(this.proceduralTimer);
       this.proceduralTimer = null;
@@ -147,9 +111,7 @@ export class BollywoodMusic {
 
   nextTrack() {
     this.currentTrackIndex = (this.currentTrackIndex + 1) % this.tracks.length;
-    this.useProcedural = false;
     if (this.isPlaying) {
-      if (this.audioEl) this.audioEl.pause();
       if (this.proceduralTimer) {
         clearTimeout(this.proceduralTimer);
         this.proceduralTimer = null;
@@ -162,9 +124,7 @@ export class BollywoodMusic {
   setTrack(index) {
     if (index >= 0 && index < this.tracks.length) {
       this.currentTrackIndex = index;
-      this.useProcedural = false;
       if (this.isPlaying) {
-        if (this.audioEl) this.audioEl.pause();
         if (this.proceduralTimer) {
           clearTimeout(this.proceduralTimer);
           this.proceduralTimer = null;
@@ -208,14 +168,15 @@ export class BollywoodMusic {
     return levels;
   }
 
-  // --- Procedural Synth Fallback ---
+  // --- Procedural Synth ---
   startProcedural() {
+    if (this.proceduralTimer) clearTimeout(this.proceduralTimer);
     this.step = 0;
     this.scheduleNextBeat();
   }
 
   scheduleNextBeat() {
-    if (!this.isPlaying || !this.ctx || !this.useProcedural) return;
+    if (!this.isPlaying || !this.ctx) return;
 
     const track = this.tracks[this.currentTrackIndex];
     const sixteenthTime = (60 / track.bpm) / 4;

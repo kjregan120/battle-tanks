@@ -1,8 +1,8 @@
 /**
- * Engine.js - Realistic Golden-Hour Vice City WebGL Engine & 4-Mode Camera System
+ * Engine.js - Realistic Golden-Hour Sunset City WebGL Engine & 4-Mode Camera System
  * Modes:
  * - 'isometric' : Tactical overhead view
- * - 'action'    : GTA-style behind-the-vehicle dynamic chase camera
+ * - 'action'    : behind-the-vehicle dynamic chase camera
  * - 'interior'  : Playable First-Person Inside-the-Tank Cockpit (Driver/Gunner optics)
  * - 'inspect'   : 360° Free-Look Interior Detail Explorer inside the tank hull
  */
@@ -14,7 +14,7 @@ export class Engine {
     this.width = window.innerWidth;
     this.height = window.innerHeight;
 
-    // 1. Scene - Bright Realistic Sunny Coastal Daylight (GTA 6 Vice Beach)
+    // 1. Scene - Bright Realistic Sunny Coastal Daylight (sunny beach)
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x7ec8f2);
     this.scene.fog = new THREE.FogExp2(0xa8ddf7, 0.0011);
@@ -26,7 +26,7 @@ export class Engine {
     this.cameraLookTarget = new THREE.Vector3(0, 0.5, 0);
     this.camera.lookAt(this.cameraLookTarget);
 
-    // Camera modes: 'action' (GTA default), 'isometric', 'interior', 'inspect'
+    // Camera modes: 'action' (default), 'isometric', 'interior', 'inspect'
     this.cameraMode = 'action';
     this.inspectYaw = 0;
     this.inspectPitch = -0.08;
@@ -205,7 +205,7 @@ export class Engine {
           playerPos.z + lookAhead.z + 25
         );
       } else {
-        // GTA-style Action Chase Camera
+        // Action Chase Camera
         const isMech = playerTank && playerTank.mode === 'mech';
         const behindDist = isMech ? 14.5 : 11.5;
         const heightOffset = isMech ? 7.2 : 4.8;

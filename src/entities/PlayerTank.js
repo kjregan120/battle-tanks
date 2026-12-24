@@ -2,7 +2,7 @@
  * PlayerTank.js - Cyber-Military Transformable Armor (Tank ⇄ Mech Warrior)
  * Features:
  * - Tank Mode: High-speed road cruiser, nitro drift, heavy AP cannon with recoil & brass ejection
- * - Mech Mode: Towering bipedal combat transformer, hydraulic walk cycle, rapid dual plasma buster,
+ * - Mech Mode: Towering bipedal combat shifter, hydraulic walk cycle, rapid dual plasma buster,
  *   homing micro-missile salvo, kinetic defense shield (-35% damage), and seismic shockwave stomp!
  */
 import * as THREE from 'three';
@@ -30,7 +30,7 @@ export class PlayerTank {
     this.boostRechargeRate = 24;
     this.isBoosting = false;
 
-    // Transformer Mode ('tank' | 'mech')
+    // Shifter Mode ('tank' | 'mech')
     this.mode = 'tank';
     this.transformProgress = 0.0;
     this.targetTransform = 0.0;
@@ -84,7 +84,7 @@ export class PlayerTank {
 
   setupMesh() {
     this.group = new THREE.Group();
-    this.buildProceduralTransformer();
+    this.buildProceduralShifter();
 
     // Dual Forward Combat Headlights
     const headlightL = new THREE.SpotLight(0x55d6ff, 5.0, 45, Math.PI / 6, 0.4, 1.2);
@@ -127,7 +127,7 @@ export class PlayerTank {
     this.group.add(this.shieldMesh);
   }
 
-  buildProceduralTransformer() {
+  buildProceduralShifter() {
     const mainMat = new THREE.MeshStandardMaterial({
       color: 0x45634a, // Bright Realistic Military Olive
       roughness: 0.42,
@@ -175,7 +175,7 @@ export class PlayerTank {
 
     this.buildTankInterior();
 
-    // Cybertronian Glowing Power Core (Chest Reactor)
+    // Crystal Glowing Power Core (Chest Reactor)
     const reactorGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.2, 8);
     reactorGeo.rotateZ(Math.PI / 2);
     this.reactorMesh = new THREE.Mesh(reactorGeo, cyanGlowMat);
@@ -186,7 +186,7 @@ export class PlayerTank {
     this.reactorLight.position.set(1.6, 0.2, 0);
     this.torsoGroup.add(this.reactorLight);
 
-    // Transformer Head (retracts in tank, elevates in mech)
+    // Shifter Head (retracts in tank, elevates in mech)
     this.headGroup = new THREE.Group();
     this.headGroup.position.set(0.1, 0.2, 0);
     this.headGroup.scale.setScalar(0.01); // hidden in tank mode initially

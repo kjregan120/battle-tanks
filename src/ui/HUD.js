@@ -37,11 +37,11 @@ export class HUD {
             <div class="hud-music-track-info">
               <span class="music-icon">📻</span>
               <select class="hud-music-select" id="hud-music-select" title="Choose Phonk Track">
-                <option value="0">🔥 ELLEY DUHÉ - MIDDLE OF THE NIGHT</option>
-                <option value="1">💀 DVRST - CLOSE EYES (RUSSIAN PHONK)</option>
-                <option value="2">🩸 KORDHELL - MURDER IN MY MIND</option>
-                <option value="3">⚡ INTERWORLD - METAMORPHOSIS</option>
-                <option value="4">🚀 MOONDEITY X INTERWORLD - ONE CHANCE</option>
+                <option value="0">🔥 IRON THUNDER</option>
+                <option value="1">💀 MIDNIGHT TREADS</option>
+                <option value="2">🩸 REDLINE</option>
+                <option value="3">⚡ CHROME STORM</option>
+                <option value="4">🚀 LAST STAND</option>
               </select>
               <div class="hud-eq-bars" id="hud-eq-bars">
                 <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
@@ -53,7 +53,7 @@ export class HUD {
 
           <div class="hud-center-status">
             <div class="hud-wave-badge" id="hud-wave-badge">WAVE 01 / 05</div>
-            <div class="hud-wanted-stars" id="hud-wanted-stars" title="GTA Heat / Wanted Level">★☆☆☆☆</div>
+            <div class="hud-threat-stars" id="hud-threat-stars" title="Threat Level">★☆☆☆☆</div>
             <div class="hud-contacts" id="hud-contacts-count">CONTACTS: 0</div>
           </div>
 
@@ -114,7 +114,7 @@ export class HUD {
         <!-- 4. Bottom Center - Ordnance & Boost Controls -->
         <div class="hud-bottom-center">
           <div class="hud-ordnance-group">
-            <button class="hud-transform-btn" id="btn-transform" title="Toggle Transformer Mode (Tank ⇄ Mech) [T]">
+            <button class="hud-transform-btn" id="btn-transform" title="Transform (Tank ⇄ Mech) [T]">
               <span class="transform-icon">🤖</span>
               <span class="transform-text">TRANSFORM [T]</span>
               <span class="transform-badge mode-tank" id="hud-mode-badge">TANK</span>
@@ -198,11 +198,11 @@ export class HUD {
         <!-- 8. Start Screen Modal -->
         <div class="hud-modal" id="modal-start">
           <div class="hud-modal-card">
-            <div class="modal-badge">VICE COAST OPEN WORLD // TRANSFORMERS EDITION ⚡</div>
+            <div class="modal-badge">SUNSET COAST OPEN WORLD // SHIFTER EDITION ⚡</div>
             <h1 class="modal-title">BATTLE TANKS</h1>
-            <p class="modal-subtitle">GTA OPEN WORLD · PLAYABLE COCKPIT · OPTIMUS &amp; MEGATRON</p>
+            <p class="modal-subtitle">OPEN WORLD · PLAYABLE COCKPIT · SHAPE-SHIFTING MECHS</p>
             <p class="modal-desc">
-              Roam Vice Boulevard, cross elevated bridges, or dive into deep coastal waters. Enter inside your tank to explore every minute mechanical detail, transform into a Mech Warrior, and battle Bumblebee, Optimus Prime, and Megatron!
+              Roam Sunset Boulevard, cross elevated bridges, or dive into deep coastal waters. Enter inside your tank to explore every minute mechanical detail, transform into a Mech Warrior, and battle Kestrel, Ironhaul, and Kingbreaker!
             </p>
             <div class="modal-controls-grid">
               <div class="control-key-item"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Drive &amp; Steer</span></div>
@@ -216,6 +216,9 @@ export class HUD {
               <div class="control-key-item"><kbd>C</kbd><span>Chase / Iso Camera</span></div>
               <div class="control-key-item"><kbd>N</kbd> / <kbd>P</kbd><span>Phonk Track / Pause</span></div>
             </div>
+            <p class="modal-touch-help">
+              Left thumb drives. Right thumb aims and fires. Hold BOOST for speed. The 🤖 and 👁️ buttons transform your tank and change the view.
+            </p>
             <button class="hud-primary-btn" id="btn-start-game">START COMBAT 🚀</button>
           </div>
         </div>
@@ -257,7 +260,7 @@ export class HUD {
     this.elements = {
       fpsPill: document.getElementById('hud-fps-pill'),
       waveBadge: document.getElementById('hud-wave-badge'),
-      wantedStars: document.getElementById('hud-wanted-stars'),
+      threatStars: document.getElementById('hud-threat-stars'),
       contactsCount: document.getElementById('hud-contacts-count'),
       cockpitOverlay: document.getElementById('hud-cockpit-overlay'),
       cockpitTelemetry: document.getElementById('cockpit-telemetry-bar'),
@@ -414,7 +417,7 @@ export class HUD {
     }
   }
 
-  updateTransformerMode(mode) {
+  updateShifterMode(mode) {
     const badge = document.getElementById('hud-mode-badge');
     const btn = document.getElementById('btn-transform');
     if (badge) {
@@ -468,7 +471,7 @@ export class HUD {
     }
   }
 
-  updateMinimap(player, enemies, boss, collectibles, arena, goliaths = [], transformers = []) {
+  updateMinimap(player, enemies, boss, collectibles, arena, goliaths = [], shifters = []) {
     const ctx = this.minimapCtx;
     const w = this.minimapCanvas.width;
     const h = this.minimapCanvas.height;
@@ -539,13 +542,13 @@ export class HUD {
       }
     }
 
-    // 2c. Transformer Adversaries (Bumblebee, Optimus Prime, Megatron)
-    if (transformers) {
-      for (let tr of transformers) {
+    // 2c. Shifter Adversaries (Kestrel, Ironhaul, Kingbreaker)
+    if (shifters) {
+      for (let tr of shifters) {
         if (!tr.alive) continue;
         const tx = cx + tr.position.x * scale;
         const ty = cy + tr.position.z * scale;
-        ctx.fillStyle = tr.kind === 'bumblebee' ? '#facc15' : (tr.kind === 'optimus' ? '#38bdf8' : '#d946ef');
+        ctx.fillStyle = tr.kind === 'kestrel' ? '#14b8a6' : (tr.kind === 'ironhaul' ? '#fde047' : '#7cff4f');
         ctx.beginPath();
         ctx.moveTo(tx, ty - 6);
         ctx.lineTo(tx + 6, ty);
@@ -575,7 +578,7 @@ export class HUD {
       }
     }
 
-    // 3. Boss Tank / Transformer Mech
+    // 3. Boss Tank / Shifter Mech
     if (boss && boss.alive) {
       const bx = cx + boss.position.x * scale;
       const by = cy + boss.position.z * scale;
@@ -588,7 +591,7 @@ export class HUD {
       ctx.stroke();
     }
 
-    // 4. Player Tank / Transformer Mech
+    // 4. Player Tank / Shifter Mech
     if (player && player.alive) {
       const px = cx + player.position.x * scale;
       const py = cy + player.position.z * scale;
@@ -637,11 +640,11 @@ export class HUD {
       });
     }
 
-    // Wave, Wanted Stars & score stats
+    // Wave, Threat Stars & score stats
     this.elements.waveBadge.textContent = `WAVE ${String(waveInfo.wave).padStart(2, '0')} / 05`;
-    if (this.elements.wantedStars && typeof waveInfo.wantedLevel === 'number') {
-      const stars = Math.max(1, Math.min(5, waveInfo.wantedLevel));
-      this.elements.wantedStars.textContent = '★'.repeat(stars) + '☆'.repeat(5 - stars);
+    if (this.elements.threatStars && typeof waveInfo.threatLevel === 'number') {
+      const stars = Math.max(1, Math.min(5, waveInfo.threatLevel));
+      this.elements.threatStars.textContent = '★'.repeat(stars) + '☆'.repeat(5 - stars);
     }
     this.elements.contactsCount.textContent = `CONTACTS: ${waveInfo.activeEnemies}`;
     this.elements.scoreVal.textContent = String(waveInfo.score).padStart(6, '0');

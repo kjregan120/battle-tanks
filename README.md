@@ -13,7 +13,7 @@
 > 🎮 **Play Live Now:** **[https://playbattletanks.vercel.app](https://playbattletanks.vercel.app)**
 >
 > **High-Performance 3D Arcade Tank Combat Simulator built with Three.js, WebGL, Web Audio API, and Vite.**
-> Fueled by an aggressive, adrenaline-pumping soundtrack featuring **Middle of the Night**, **DVRST (Russian Phonk)**, **Kordhell**, **Interworld**, and **MoonDeity**!
+> Fueled by an aggressive, adrenaline-pumping soundtrack of original phonk, generated live in your browser!
 
 ---
 
@@ -25,22 +25,22 @@
 
 ## ✨ Features
 
-### 🌴 GTA 6-Inspired Vice Coast & Cybertron Open World (600x600)
-- **Sunny Coastal Daylight & PBR Surfaces**: Clear coastal blue sky with sunlit clouds, procedural asphalt highways, neon-trimmed Vice City skyscrapers, palm trees, and Cybertronian Energon monoliths.
-- **GTA 5-Star Wanted Level (`★☆☆☆☆` → `★★★★★`)**: Escalating Heat spawns tougher patrols and iconic transforming adversaries.
+### 🌴 Sunset Coast Open World (600x600)
+- **Sunny Coastal Daylight & PBR Surfaces**: Clear coastal blue sky with sunlit clouds, procedural asphalt highways, neon-trimmed city skyscrapers, palm trees, and glowing crystal monoliths.
+- **5-Star Threat Level (`★☆☆☆☆` → `★★★★★`)**: Escalating Heat spawns tougher patrols and shape-shifting adversaries.
 - **True Terrain, Water & Bridge Physics**: Sculpted `-2.1m` riverbed where tanks physically sink with water drag & splashes, 3 elevated highway bridges with sloped approach ramps, and solid collision resolution against buildings, monoliths, trees, boulders, and vehicles.
 
 ### 👁️ Playable Tank Cockpit & 360° Interior Detail Inspector
-- **Third-Person Default (`[C]`)**: Play in GTA-style Third-Person Chase view or Tactical Isometric view.
+- **Third-Person Default (`[C]`)**: Play in Third-Person Chase view or Tactical Isometric view.
 - **Inside-the-Tank Cockpit (`[V]`)**: Drive and fire from inside the armored crew compartment with live-animating steering yoke, dual glowing MFD tactical screens, and a recoiling 120mm L/44 smoothbore breech.
 - **360° Interior Detail Explorer (`[E]` / `1–5`)**: Inspect the Driver Station, 120mm Smoothbore Breech, Autoloader Ammo Carousel, Fire Control MFDs, and 1500HP Gas Turbine Firewall.
 
-### 🤖 Iconic Transformer Enemies (Bumblebee, Optimus Prime & Megatron)
-- **Bumblebee**: Fast yellow/black muscle car that transforms into an agile plasma-stinger mech.
-- **Optimus Prime**: Crimson/blue heavy semi-rig with chrome exhausts that transforms into a heavy Ion Blaster commander.
-- **Megatron**: Gunmetal-silver & purple Cybertronian warlord boss unleashing a 3-way Dark Energon Fusion Cannon barrage.
+### 🤖 Shifter Enemies (Kestrel, Ironhaul & Kingbreaker)
+- **Kestrel**: Fast teal/white interceptor car that transforms into an agile plasma-stinger mech.
+- **Ironhaul**: Olive/orange heavy semi-rig with chrome exhausts that transforms into a heavy blaster mech.
+- **Kingbreaker**: Charcoal & copper warlord boss unleashing a 3-way cannon barrage.
 
-### 🤖 Cybernetic Transformer System (Tank ⇄ Mech Warrior)
+### 🤖 Transformation System (Tank ⇄ Mech Warrior)
 - **Instant Dual-Form Transformation (`[T]`)**: Seamlessly morph between **High-Velocity Battle Tank** and **Bipedal Mech Warrior** with dynamic hydraulic sound effects, steam vents, and articulated skeletal animation.
 - **Tank Form**: High top-speed cruising, nitro drift boost (`[Shift]`), lower profile, and heavy 120mm AP armor-piercing cannon.
 - **Mech Warrior Form**:
@@ -77,15 +77,15 @@
 - **Topographic Minimap Radar**: High-contrast tactical radar displaying the winding river ribbon, bridge crossings, and connecting dirt road paths in real time.
 
 ### 💀 Aggressive Phonk Combat Jukebox
-- **High-Octane Drift & Russian Phonk Soundtrack**: Built-in Web Audio Jukebox streaming iconic aggressive battle tracks:
-  1. 🔥 **Elley Duhé — Middle of the Night** — Legendary dark action anthem
-  2. 💀 **DVRST — Close Eyes (Russian Phonk Anthem)** — The undisputed king of drift phonk
-  3. 🩸 **Kordhell — Murder In My Mind** — Relentless 808 cowbell assault
-  4. ⚡ **Interworld — Metamorphosis** — Menacing dark Russian drift phonk
-  5. 🚀 **MoonDeity x Interworld — One Chance** — Ultra-heavy aggressive combat phonk
+- **Original Phonk Soundtrack**: Built-in Web Audio Jukebox with five original battle tracks:
+  1. 🔥 **Iron Thunder**
+  2. 💀 **Midnight Treads**
+  3. 🩸 **Redline**
+  4. ⚡ **Chrome Storm**
+  5. 🚀 **Last Stand**
 - **Dancing Equalizer Visualizer**: Real-time multi-band audio frequency analyzer driving animated dancing equalizer bars directly in the tactical HUD.
 - **Interactive Controls**: Dropdown track selector, `⏭ NEXT` track button (`[N]`), `🎶 PLAY/PAUSE` toggle (`[P]`), and mute options.
-- **Procedural 808 Phonk Synthesizer Fallback**: Built-in Web Audio synthesizer generating distorted 808 sub-bass slides, Roland 808 square-wave cowbells, and snappy phonk hi-hats in real-time.
+- **Procedural 808 Phonk Synthesizer**: Every track is generated live, with distorted 808 sub-bass slides, Roland 808 square-wave cowbells, and snappy phonk hi-hats in real-time.
 - **Combat Announcer**: High-adrenaline battle callouts on streaks, kills, and boss alerts (*"TARGET DEMOLISHED!"*, *"OBLITERATED!"*, *"NITRO OVERDRIVE!"*, *"WARNING: TITAN MK-IV BOSS DETECTED!"*).
 
 ### ⚡ Performance & Optimization
@@ -121,7 +121,7 @@
 
 - **Renderer**: [Three.js](https://threejs.org/) (r187) with WebGLRenderer, ACES Filmic Tone Mapping, and PCF Soft Shadow Maps.
 - **Asset Pipeline**: GLTF / GLB with Draco geometry compression, Basis / KTX2 texture transcoding, and PNG fallback atlases.
-- **Audio Engine**: Web Audio API with `AudioContext`, `MediaElementAudioSourceNode`, real-time `AnalyserNode`, and procedural oscillator synthesis fallback.
+- **Audio Engine**: Web Audio API with `AudioContext`, real-time `AnalyserNode`, and procedural oscillator synthesis.
 - **Build Tool**: [Vite](https://vitejs.dev/) 8.3 with ES modules and optimized production bundling.
 - **Deployment**: [Vercel](https://vercel.com) Edge CDN.
 
@@ -132,13 +132,12 @@ better-tanks/
 │   ├── assets/
 │   │   ├── audio/        # Combat SFX (cannon, boost, explosions, engine)
 │   │   ├── models/       # 3D GLTF models (player, fodder, boss, arena props)
-│   │   ├── music/        # Aggressive Phonk & Combat soundtracks (MP3)
 │   │   └── textures/     # Texture atlas & ground lightmaps
 │   ├── basis/            # Basis Universal transcoder WASM
 │   └── draco/            # Google Draco decoder WASM
 ├── src/
 │   ├── audio/
-│   │   └── BollywoodMusic.js   # Music streaming, EQ analyzer, dialogue engine
+│   │   └── BollywoodMusic.js   # Music synthesizer, EQ analyzer, dialogue engine
 │   ├── core/
 │   │   ├── Engine.js           # Three.js renderer, lighting, follow camera
 │   │   └── Input.js            # WASD keyboard, mouse raycast, touch joysticks

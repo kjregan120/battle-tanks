@@ -14,7 +14,7 @@ import { PlayerTank } from './entities/PlayerTank.js';
 import { FodderTank } from './entities/FodderTank.js';
 import { GoliathTank } from './entities/GoliathTank.js';
 import { BossTank } from './entities/BossTank.js';
-import { TransformerEnemy } from './entities/TransformerEnemy.js';
+import { ShifterEnemy } from './entities/ShifterEnemy.js';
 import { PropManager } from './entities/Prop.js';
 import { CollectibleManager } from './entities/Collectible.js';
 import { HUD } from './ui/HUD.js';
@@ -26,7 +26,6 @@ class Game {
 
     // 1. Core Systems
     this.engine = new Engine(this.canvas);
-    this.input = new Input(this.canvas, this.engine.camera);
     this.sound = new SoundManager();
     this.music = new BollywoodMusic(this.sound);
     this.assets = new AssetManager(this.engine.renderer);
@@ -39,17 +38,18 @@ class Game {
     this.player = null;
     this.enemies = [];
     this.goliaths = [];
-    this.transformers = [];
+    this.shifters = [];
     this.boss = null;
 
     // 3. UI
     this.hud = new HUD(this.hudContainer);
+    this.input = new Input(this.canvas, this.engine.camera);
 
     // 4. Game State
     this.isRunning = false;
     this.wave = 1;
     this.maxWaves = 5;
-    this.wantedLevel = 1;
+    this.threatLevel = 1;
     this.score = 0;
     this.kills = 0;
     this.waveInProgress = false;
@@ -114,10 +114,10 @@ class Game {
       if (this.player && this.player.alive) {
         const mode = this.player.toggleTransform();
         this.engine.addShake(0.7);
-        this.hud.updateTransformerMode(mode);
+        this.hud.updateShifterMode(mode);
         this.hud.showBollywoodCallout(
           mode === 'mech'
-            ? '🤖 AUTOBOT TRANSFORMER ONLINE! ⚡'
+            ? '🤖 MECH WARRIOR ONLINE! ⚡'
             : '🛡️ ARMORED TANK CRUISER ENGAGED! 🏎️'
         );
         return mode;
@@ -213,17 +213,17 @@ class Game {
     }
     this.enemies = [];
 
-    // Clear active goliaths & transformers
+    // Clear active goliaths & shifters
     for (let g of this.goliaths) {
       this.engine.scene.remove(g.group);
     }
     this.goliaths = [];
 
-    for (let tr of this.transformers) {
+    for (let tr of this.shifters) {
       this.engine.scene.remove(tr.group);
     }
-    this.transformers = [];
-    this.wantedLevel = 1;
+    this.shifters = [];
+    this.threatLevel = 1;
 
     // Clear boss if alive
     if (this.boss) {
@@ -250,13 +250,13 @@ class Game {
     }
     this.goliaths = [];
 
-    // Boss Wave! (Wave 5 -> MEGATRON + TITAN MK-IV)
+    // Boss Wave! (Wave 5 -> KINGBREAKER + TITAN MK-IV)
     if (waveNum === 5) {
-      this.wantedLevel = 5;
+      this.threatLevel = 5;
       this.boss.spawn(0, -110, Math.PI);
-      this.spawnTransformer('megatron', 28, -95);
+      this.spawnShifter('kingbreaker', 28, -95);
       this.engine.addShake(1.6);
-      this.hud.showBollywoodCallout('⚠️ 5★ WANTED: MEGATRON & TITAN MK-IV INCOMING! ⚠️');
+      this.hud.showBollywoodCallout('⚠️ 5★ THREAT: KINGBREAKER & TITAN MK-IV INCOMING! ⚠️');
       this.music.speakQuote('boss');
 
       this.spawnGoliath(-24, -85);
@@ -266,30 +266,30 @@ class Game {
     }
 
     if (waveNum === 1) {
-      this.wantedLevel = 2;
-      this.hud.showBollywoodCallout('VICE COAST OPEN WORLD · BUMBLEBEE SPOTTED! 🤖');
-      this.spawnTransformer('bumblebee', 24, -18);
+      this.threatLevel = 2;
+      this.hud.showBollywoodCallout('SUNSET COAST OPEN WORLD · KESTREL SPOTTED! 🤖');
+      this.spawnShifter('kestrel', 24, -18);
     }
-    // Wave 2: 1 Goliath Behemoth + Bumblebee interceptor
+    // Wave 2: 1 Goliath Behemoth + Kestrel interceptor
     else if (waveNum === 2) {
-      this.wantedLevel = 3;
-      this.hud.showBollywoodCallout('WAVE 02: GOLIATH & BUMBLEBEE INTERCEPT! 💀');
+      this.threatLevel = 3;
+      this.hud.showBollywoodCallout('WAVE 02: GOLIATH & KESTREL INTERCEPT! 💀');
       this.spawnGoliath(0, -75);
-      this.spawnTransformer('bumblebee', 48, 22);
+      this.spawnShifter('kestrel', 48, 22);
     }
-    // Wave 3: Optimus Prime + 2 Goliath Behemoths
+    // Wave 3: Ironhaul + 2 Goliath Behemoths
     else if (waveNum === 3) {
-      this.wantedLevel = 4;
-      this.hud.showBollywoodCallout('⚠️ 4★ WANTED: OPTIMUS PRIME DEPLOYED! 🤖');
-      this.spawnTransformer('optimus', 40, -35);
+      this.threatLevel = 4;
+      this.hud.showBollywoodCallout('⚠️ 4★ THREAT: IRONHAUL DEPLOYED! 🤖');
+      this.spawnShifter('ironhaul', 40, -35);
       this.spawnGoliath(-85, -45);
       this.spawnGoliath(75, 55);
     }
-    // Wave 4: Optimus Prime + 3 Goliath Behemoths
+    // Wave 4: Ironhaul + 3 Goliath Behemoths
     else if (waveNum === 4) {
-      this.wantedLevel = 4;
-      this.hud.showBollywoodCallout('WAVE 04: OPTIMUS PRIME & HEAVY ARMOR BATTALION! 🔥');
-      this.spawnTransformer('optimus', 0, -90);
+      this.threatLevel = 4;
+      this.hud.showBollywoodCallout('WAVE 04: IRONHAUL & HEAVY ARMOR BATTALION! 🔥');
+      this.spawnShifter('ironhaul', 0, -90);
       this.spawnGoliath(-60, -80);
       this.spawnGoliath(60, -80);
       this.spawnGoliath(0, 95);
@@ -329,8 +329,8 @@ class Game {
     this.hud.updateCameraMode(mode, station);
   }
 
-  spawnTransformer(kind, x, z) {
-    const tr = new TransformerEnemy(
+  spawnShifter(kind, x, z) {
+    const tr = new ShifterEnemy(
       this.engine.scene,
       this.particles,
       this.sound,
@@ -338,7 +338,7 @@ class Game {
       kind
     );
     tr.spawn(x, z, Math.random() * Math.PI * 2);
-    this.transformers.push(tr);
+    this.shifters.push(tr);
     return tr;
   }
 
@@ -417,7 +417,7 @@ class Game {
 
       this.player.update(dt, this.input, surfaceInfo);
 
-      // Resolve obstacle collisions with Buildings, Cybertronian Monoliths, Trees, Boulders & Cover
+      // Resolve obstacle collisions with Buildings, Crystal Monoliths, Trees, Boulders & Cover
       this.props.resolveTankCollision(this.player.position, 2.2);
     }
 
@@ -450,8 +450,8 @@ class Game {
       }
     }
 
-    // 4c. Update Transformer Adversaries (Bumblebee, Optimus Prime, Megatron)
-    for (let tr of this.transformers) {
+    // 4c. Update Shifter Adversaries (Kestrel, Ironhaul, Kingbreaker)
+    for (let tr of this.shifters) {
       if (tr.alive) {
         activeEnemyCount++;
         const s = this.arena
@@ -462,7 +462,7 @@ class Game {
       }
     }
 
-    // 5. Update Boss Tank (with Transformer War Mech Phase 2)
+    // 5. Update Boss Tank (with Shifter War Mech Phase 2)
     if (this.boss && this.boss.alive) {
       activeEnemyCount++;
       this.boss.update(
@@ -483,10 +483,10 @@ class Game {
     }
 
     // 6. Update Bullets & Collisions
-    const combatTargets = [this.player, ...this.enemies, ...this.goliaths, ...this.transformers];
+    const combatTargets = [this.player, ...this.enemies, ...this.goliaths, ...this.shifters];
     if (this.boss && this.boss.alive) combatTargets.push(this.boss);
 
-    // Tank-to-Tank & Transformer-to-Tank Physical Separation
+    // Tank-to-Tank & Shifter-to-Tank Physical Separation
     for (let t of combatTargets) {
       if (!t.alive || t === this.player) continue;
       const dx = this.player.position.x - t.position.x;
@@ -509,12 +509,12 @@ class Game {
         if (!target.isPlayer) {
           this.kills++;
           const pts = target.isBoss ? 3500
-            : (target.isTransformer ? target.cfg.score
+            : (target.isShifter ? target.cfg.score
             : (target.isGoliath ? 1200 : 450));
           this.score += pts;
 
-          // Bollywood / Transformer callout on kill!
-          const calloutText = target.isTransformer
+          // Bollywood / Shifter callout on kill!
+          const calloutText = target.isShifter
             ? `🤖 ${target.name} DEFEATED! +${pts} PTS ⚡`
             : (target.isGoliath
               ? 'GOLIATH BEHEMOTH DESTROYED! 💥'
@@ -605,7 +605,7 @@ class Game {
       this.boss,
       {
         wave: this.wave,
-        wantedLevel: this.wantedLevel,
+        threatLevel: this.threatLevel,
         activeEnemies: activeEnemyCount,
         score: this.score,
         kills: this.kills
@@ -615,7 +615,7 @@ class Game {
       eqLevels
     );
 
-    this.hud.updateMinimap(this.player, this.enemies, this.boss, this.collectibles, this.arena, this.goliaths, this.transformers);
+    this.hud.updateMinimap(this.player, this.enemies, this.boss, this.collectibles, this.arena, this.goliaths, this.shifters);
   }
 }
 

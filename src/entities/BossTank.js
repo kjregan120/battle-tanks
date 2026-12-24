@@ -1,5 +1,5 @@
 /**
- * BossTank.js - Titan MK-IV Heavy Siege Dreadnought & Transformer War Mech
+ * BossTank.js - Titan MK-IV Heavy Siege Dreadnought & Shifter War Mech
  * Features:
  * - Phase 1: Colossal triple-turret armor siege tank with heavy treads
  * - Phase 2 (HP < 55%): TRANSFORMS INTO THE TITAN WAR MECH!
@@ -36,7 +36,7 @@ export class BossTank {
     this.fireTimer = 2.0;
     this.missileTimer = 3.5;
 
-    // Transformer States
+    // Shifter States
     this.isEnraged = false;
     this.isTransformed = false;
     this.transformProgress = 0.0;
@@ -120,7 +120,7 @@ export class BossTank {
     plate.position.set(1.8, 0.95, 0);
     this.body.add(plate);
 
-    // 2. Transformer Walker Legs (Folded in Phase 1, deploy in Phase 2)
+    // 2. Shifter Walker Legs (Folded in Phase 1, deploy in Phase 2)
     this.legs = [];
     for (let side of [-2.4, 2.4]) {
       const legRoot = new THREE.Group();
@@ -259,7 +259,7 @@ export class BossTank {
       leg.root.visible = true;
     }
 
-    // Heavy shockwave & transformer steam
+    // Heavy shockwave & shifter steam
     this.particles.emitExplosion(this.position, 2.5);
     this.particles.emitSmoke(this.position, 12, 2.2, 0x551111);
     this.sound.play('boss-explode', { position: this.position, volume: 1.2 });
@@ -281,7 +281,7 @@ export class BossTank {
       return;
     }
 
-    // Check Transformer Phase (HP < 55%)
+    // Check Shifter Phase (HP < 55%)
     if (this.health < this.maxHealth * 0.55 && !this.isTransformed) {
       this.transformToMech(onTransform);
     }

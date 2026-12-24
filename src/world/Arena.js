@@ -1,10 +1,10 @@
 /**
- * Arena.js - Open-World GTA 6 Vice Coast + Cybertronian Battlefield (600x600)
+ * Arena.js - Open-World Sunset Coast + Crystal Battlefield (600x600)
  * Features:
  * - Sculpted 3D terrain mesh with real riverbed depression (-2.1m) & rolling coastal hills
- * - Realistic Vice City Downtown District (paved asphalt avenues, neon skyscrapers, streetlamps, palm trees)
+ * - Realistic Sunset City Downtown District (paved asphalt avenues, neon skyscrapers, streetlamps, palm trees)
  * - 3 Elevated Steel/Concrete Highway Bridges with smooth sloped approach ramps (y = 0 -> +1.8m)
- * - Cybertronian Crash Sector with glowing Energon Crystal Monoliths & Transformer Barricades
+ * - Crystal Crash Sector with glowing Crystal Monoliths & Shifter Barricades
  * - True `getSurfaceInfo(x, z)` physics query so tanks sink in water, climb bridges/ramps, and never hover!
  */
 import * as THREE from 'three';
@@ -43,7 +43,7 @@ export class Arena {
     this.bridges = [
       {
         id: 'north-bridge',
-        name: 'NORTH VICE OVERPASS',
+        name: 'NORTH BAY OVERPASS',
         pos: new THREE.Vector3(-105, 1.75, -60),
         angle: -0.58,
         length: 44,
@@ -52,7 +52,7 @@ export class Arena {
       },
       {
         id: 'central-bridge',
-        name: 'GRAND LEONIDA SPAN',
+        name: 'GRAND BAY SPAN',
         pos: new THREE.Vector3(-12, 1.85, -2),
         angle: -0.51,
         length: 48,
@@ -61,7 +61,7 @@ export class Arena {
       },
       {
         id: 'south-bridge',
-        name: 'CYBERTRON CAUSEWAY',
+        name: 'CRYSTAL CAUSEWAY',
         pos: new THREE.Vector3(88, 1.75, 65),
         angle: -0.66,
         length: 44,
@@ -70,9 +70,9 @@ export class Arena {
       }
     ];
 
-    // Vice City Paved Highway Grid
+    // Sunset City Paved Highway Grid
     this.roadSegments = [
-      // Main East-West Boulevard (West Vice Downtown -> Central Bridge -> East Cybertron Sector)
+      // Main East-West Boulevard (West Sunset Downtown -> Central Bridge -> East Crystal Sector)
       [
         new THREE.Vector2(-220, -12),
         new THREE.Vector2(-140, -8),
@@ -82,7 +82,7 @@ export class Arena {
         new THREE.Vector2(130, 14),
         new THREE.Vector2(215, 28)
       ],
-      // Vice Downtown North-South Avenue
+      // Sunset Downtown North-South Avenue
       [
         new THREE.Vector2(-130, -180),
         new THREE.Vector2(-135, -90),
@@ -100,7 +100,7 @@ export class Arena {
         new THREE.Vector2(20, -165),
         new THREE.Vector2(110, -135)
       ],
-      // South Cybertron Causeway
+      // South Crystal Causeway
       [
         new THREE.Vector2(-12, -2),
         new THREE.Vector2(35, 30),
@@ -118,8 +118,8 @@ export class Arena {
     this.buildWaterSurface();
     this.buildBridges();
     this.buildAsphaltRoads();
-    this.buildViceCityDistrict();
-    this.buildCybertronianSector();
+    this.buildSunsetCityDistrict();
+    this.buildCrystalSector();
     this.buildInstancedFoliage();
     this.buildInstancedBoulders();
     this.populateStrategicProps();
@@ -167,7 +167,7 @@ export class Arena {
   }
 
   /**
-   * True Physics Surface Query used by PlayerTank, Enemies, Transformers & Bullets
+   * True Physics Surface Query used by PlayerTank, Enemies, Shifters & Bullets
    */
   getSurfaceInfo(x, z) {
     // 1. Check Bridges & Sloped Approach Ramps first
@@ -231,7 +231,7 @@ export class Arena {
       const h = this.getTerrainBaseHeight(vx, vz);
       pos.setY(i, h);
 
-      // Vertex color blending: sandy beach near water, urban concrete in Vice Downtown, lush grass elsewhere
+      // Vertex color blending: sandy beach near water, urban concrete in Sunset Downtown, lush grass elsewhere
       const rDist = this.getDistToRiver(vx, vz);
       if (rDist < this.riverWidth * 0.5 + 5) {
         // Sandy shoreline / dark riverbed
@@ -240,7 +240,7 @@ export class Arena {
         colors[i * 3 + 1] = 0.72 * sandFactor;
         colors[i * 3 + 2] = 0.52 * sandFactor;
       } else if (vx < -95 && Math.abs(vz) < 160) {
-        // Urban Vice City ground tint
+        // Urban Sunset City ground tint
         colors[i * 3] = 0.55;
         colors[i * 3 + 1] = 0.57;
         colors[i * 3 + 2] = 0.62;
@@ -391,7 +391,7 @@ export class Arena {
     }
   }
 
-  // --- 4. Paved GTA-Style Asphalt Road Network ---
+  // --- 4. Paved Asphalt Road Network ---
   buildAsphaltRoads() {
     const asphaltTex = TextureFactory.createAsphaltTexture();
     asphaltTex.repeat.set(1, 20);
@@ -433,8 +433,8 @@ export class Arena {
     }
   }
 
-  // --- 5. GTA 6 Vice City Downtown District (Skyscrapers, Neon & Streetlamps) ---
-  buildViceCityDistrict() {
+  // --- 5. Sunset City Downtown District (Skyscrapers, Neon & Streetlamps) ---
+  buildSunsetCityDistrict() {
     const neonColors = ['#00e5ff', '#ff2e93', '#ffaa00', '#a855f7'];
     const buildings = [
       { x: -175, z: -45, w: 22, d: 22, h: 42 },
@@ -477,7 +477,7 @@ export class Arena {
       this.props.addBuildingBox(b.x, b.z, b.w, b.d, b.h, 'building');
     }
 
-    // Highway Streetlamps along Vice Boulevard
+    // Highway Streetlamps along Sunset Boulevard
     const poleMat = new THREE.MeshStandardMaterial({ color: 0x333842, metalness: 0.8, roughness: 0.3 });
     const lampGlow = new THREE.MeshBasicMaterial({ color: 0xffd27d });
     for (let x = -200; x <= 180; x += 42) {
@@ -495,24 +495,24 @@ export class Arena {
     }
   }
 
-  // --- 6. Cybertronian Crash Sector & Transformer-Type Obstacles ---
-  buildCybertronianSector() {
+  // --- 6. Crystal Crash Sector & Shifter-Type Obstacles ---
+  buildCrystalSector() {
     const metalTex = TextureFactory.createBrushedMetalTexture('#202630');
     const cyberMat = new THREE.MeshStandardMaterial({
       map: metalTex,
       roughness: 0.32,
       metalness: 0.85
     });
-    const energonBlue = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
-    const energonPurple = new THREE.MeshBasicMaterial({ color: 0xb933ff });
+    const crystalBlue = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
+    const crystalPurple = new THREE.MeshBasicMaterial({ color: 0xb933ff });
 
     const cyberLocations = [
-      { x: 62, z: -42, color: energonBlue },
-      { x: 115, z: -55, color: energonPurple },
-      { x: 145, z: 32, color: energonBlue },
-      { x: 55, z: 110, color: energonPurple },
-      { x: -35, z: -125, color: energonBlue },
-      { x: 160, z: -10, color: energonPurple }
+      { x: 62, z: -42, color: crystalBlue },
+      { x: 115, z: -55, color: crystalPurple },
+      { x: 145, z: 32, color: crystalBlue },
+      { x: 55, z: 110, color: crystalPurple },
+      { x: -35, z: -125, color: crystalBlue },
+      { x: 160, z: -10, color: crystalPurple }
     ];
 
     for (let loc of cyberLocations) {
@@ -520,7 +520,7 @@ export class Arena {
       const surf = this.getSurfaceInfo(loc.x, loc.z);
       group.position.set(loc.x, surf.height, loc.z);
 
-      // Angled Cybertronian Armor Pylon
+      // Angled Crystal Armor Pylon
       const base = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 3.1, 1.4, 6), cyberMat);
       base.position.y = 0.7;
       base.castShadow = true;
@@ -532,7 +532,7 @@ export class Arena {
       spire.position.y = 4.2;
       group.add(spire);
 
-      // Flanking Transformer Shield Fins
+      // Flanking Shifter Shield Fins
       for (let s of [-1, 1]) {
         const fin = new THREE.Mesh(new THREE.BoxGeometry(0.6, 4.2, 1.8), cyberMat);
         fin.position.set(s * 2.1, 2.3, 0);
@@ -542,7 +542,7 @@ export class Arena {
       }
 
       this.scene.add(group);
-      this.props.addCybertronObstacle(loc.x, loc.z, 3.0);
+      this.props.addCrystalObstacle(loc.x, loc.z, 3.0);
     }
   }
 
@@ -686,7 +686,7 @@ export class Arena {
     ctx.arc(cx, cy, cx - 2, 0, Math.PI * 2);
     ctx.fill();
 
-    // Vice City Blocks
+    // Sunset City Blocks
     ctx.fillStyle = '#2d3544';
     ctx.fillRect(cx - 190 * scale, cy - 120 * scale, 105 * scale, 220 * scale);
 

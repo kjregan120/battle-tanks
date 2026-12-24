@@ -1,6 +1,6 @@
 /**
  * Prop.js - Interactive Battlefield Props & Full Solid Obstacle Physics
- * Resolves physical collisions for Buildings, Cybertronian Obstacles, Boulders, Trees, Fences & Barrels.
+ * Resolves physical collisions for Buildings, Crystal Obstacles, Boulders, Trees, Fences & Barrels.
  */
 import * as THREE from 'three';
 
@@ -84,9 +84,9 @@ export class PropManager {
     });
   }
 
-  addCybertronObstacle(x, z, hitRadius = 2.8) {
+  addCrystalObstacle(x, z, hitRadius = 2.8) {
     this.props.push({
-      type: 'cybertron',
+      type: 'crystal',
       position: new THREE.Vector3(x, 0, z),
       hitRadius,
       alive: true,
@@ -145,14 +145,14 @@ export class PropManager {
       }
     }
 
-    // 2. Circular Solid Props (boulders, trees, heavy cover, cybertronian pylons, intact fences)
+    // 2. Circular Solid Props (boulders, trees, heavy cover, crystal pylons, intact fences)
     for (let p of this.props) {
       if (!p.alive) continue;
       if (
         p.type === 'boulder' ||
         p.type === 'cover' ||
         p.type === 'tree' ||
-        p.type === 'cybertron' ||
+        p.type === 'crystal' ||
         p.type === 'fence'
       ) {
         const dx = pos.x - p.position.x;
@@ -220,7 +220,7 @@ export class PropManager {
   }
 
   checkBulletHit(bullet) {
-    // 1. Check rectangular building & Cybertronian monolith collisions
+    // 1. Check rectangular building & Crystal monolith collisions
     for (let b of this.boxColliders) {
       if (
         bullet.pos.x >= b.x - b.halfW - bullet.radius &&
@@ -254,7 +254,7 @@ export class PropManager {
         } else if (p.type === 'boulder' || p.type === 'cover') {
           this.particles.emitSparks(bullet.pos, 12, { r: 0.9, g: 0.8, b: 0.6 }, 0.8);
           this.sound.play('fodder-hit', { position: bullet.pos, volume: 0.5 });
-        } else if (p.type === 'cybertron') {
+        } else if (p.type === 'crystal') {
           this.particles.emitSparks(bullet.pos, 14, { r: 0.1, g: 0.85, b: 1.0 }, 0.9);
           this.sound.play('shell-ping', { position: bullet.pos, volume: 0.5 });
         } else if (p.type === 'tree') {

@@ -188,7 +188,7 @@ export class SoundManager {
 
       let vol = options.volume || 0.4;
       if (name.includes('transform')) {
-        // Futuristic transformer morphing: servo sweep + hydraulic hiss + mechanical lock
+        // Futuristic shifter morphing: servo sweep + hydraulic hiss + mechanical lock
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(140, t);
         osc.frequency.exponentialRampToValueAtTime(580, t + 0.35);

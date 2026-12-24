@@ -1,12 +1,12 @@
 /**
- * TransformerEnemy.js - Iconic Transforming Adversaries (Bumblebee, Optimus Prime, Megatron)
+ * ShifterEnemy.js - Iconic Transforming Adversaries (Kestrel, Ironhaul, Kingbreaker)
  * Dynamically transforms between Vehicle Mode (Car / Semi-Truck / Cyber-Tank) and Bipedal Mech Mode!
  */
 import * as THREE from 'three';
 
-const TRANSFORMER_CONFIGS = {
-  bumblebee: {
-    name: 'BUMBLEBEE',
+const SHIFTER_CONFIGS = {
+  kestrel: {
+    name: 'KESTREL',
     hp: 240,
     scale: 1.15,
     hitRadius: 2.2,
@@ -15,14 +15,14 @@ const TRANSFORMER_CONFIGS = {
     fireRate: 0.75,
     damage: 16,
     score: 1400,
-    primaryColor: 0xfacc15,   // Racing Yellow
-    secondaryColor: 0x111317, // Carbon Black
-    accentColor: 0x00e5ff,    // Cyan Optics
-    bulletColor: 0x00e5ff,
+    primaryColor: 0x14b8a6,   // Teal
+    secondaryColor: 0xe7e5e4, // Bone White
+    accentColor: 0xffa726,    // Amber Optics
+    bulletColor: 0xffa726,
     transformDist: 34
   },
-  optimus: {
-    name: 'OPTIMUS PRIME',
+  ironhaul: {
+    name: 'IRONHAUL',
     hp: 520,
     scale: 1.55,
     hitRadius: 2.9,
@@ -31,14 +31,14 @@ const TRANSFORMER_CONFIGS = {
     fireRate: 1.15,
     damage: 26,
     score: 2600,
-    primaryColor: 0xdc2626,   // Crimson Red
-    secondaryColor: 0x1d4ed8, // Cobalt Blue
-    accentColor: 0x38bdf8,    // Autobot Blue Optics
-    bulletColor: 0x38bdf8,
+    primaryColor: 0x4d6b2f,   // Olive Green
+    secondaryColor: 0xc2570c, // Burnt Orange
+    accentColor: 0xfde047,    // Yellow Optics
+    bulletColor: 0xfde047,
     transformDist: 42
   },
-  megatron: {
-    name: 'MEGATRON',
+  kingbreaker: {
+    name: 'KINGBREAKER',
     hp: 950,
     scale: 1.85,
     hitRadius: 3.5,
@@ -47,26 +47,26 @@ const TRANSFORMER_CONFIGS = {
     fireRate: 1.05,
     damage: 32,
     score: 5000,
-    primaryColor: 0x94a3b8,   // Gunmetal Silver
-    secondaryColor: 0x2e1065, // Dark Energon Purple
-    accentColor: 0xff1e42,    // Crimson Decepticon Optics
-    bulletColor: 0xc026d3,
+    primaryColor: 0x1f2023,   // Charcoal
+    secondaryColor: 0xb45309, // Molten Copper
+    accentColor: 0x7cff4f,    // Acid Green Optics
+    bulletColor: 0x7cff4f,
     transformDist: 48
   }
 };
 
-export class TransformerEnemy {
-  constructor(scene, particleSystem, soundManager, bulletSystem, kind = 'bumblebee') {
+export class ShifterEnemy {
+  constructor(scene, particleSystem, soundManager, bulletSystem, kind = 'kestrel') {
     this.scene = scene;
     this.particles = particleSystem;
     this.sound = soundManager;
     this.bullets = bulletSystem;
 
     this.kind = kind;
-    this.cfg = TRANSFORMER_CONFIGS[kind] || TRANSFORMER_CONFIGS.bumblebee;
+    this.cfg = SHIFTER_CONFIGS[kind] || SHIFTER_CONFIGS.kestrel;
     this.name = this.cfg.name;
-    this.isTransformer = true;
-    this.isBoss = kind === 'megatron';
+    this.isShifter = true;
+    this.isBoss = kind === 'kingbreaker';
     this.alive = true;
 
     this.maxHealth = this.cfg.hp;
@@ -128,8 +128,8 @@ export class TransformerEnemy {
     core.position.set(1.12, 0.28, 0);
     this.torso.add(core);
 
-    // Optimus Chrome Exhaust Stacks
-    if (this.kind === 'optimus') {
+    // Ironhaul Chrome Exhaust Stacks
+    if (this.kind === 'ironhaul') {
       for (let sz of [-0.9, 0.9]) {
         const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.8, 8), chromeMat);
         stack.position.set(-0.6, 0.6, sz);
@@ -144,7 +144,7 @@ export class TransformerEnemy {
 
     const helmet = new THREE.Mesh(
       new THREE.BoxGeometry(0.6, 0.6, 0.6),
-      this.kind === 'bumblebee' ? secMat : (this.kind === 'optimus' ? secMat : primMat)
+      this.kind === 'kestrel' ? secMat : (this.kind === 'ironhaul' ? secMat : primMat)
     );
     this.head.add(helmet);
 
@@ -161,14 +161,14 @@ export class TransformerEnemy {
     }
     this.torso.add(this.head);
 
-    // Right Arm Weapon (Stinger / Ion Blaster / Megatron Fusion Cannon)
+    // Right Arm Weapon (Stinger / Ion Blaster / Kingbreaker Fusion Cannon)
     this.rightArm = new THREE.Group();
     this.rightArm.position.set(0.3, 0.1, -0.95);
     const rArmBox = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.45, 0.45), secMat);
     rArmBox.position.x = 0.4;
     this.rightArm.add(rArmBox);
 
-    if (this.kind === 'megatron') {
+    if (this.kind === 'kingbreaker') {
       const fusionCannon = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 2.4, 10), secMat);
       fusionCannon.rotation.z = Math.PI / 2;
       fusionCannon.position.set(0.9, 0.25, -0.2);
@@ -352,8 +352,8 @@ export class TransformerEnemy {
       player.position.z - origin.z
     ).normalize();
 
-    if (this.kind === 'megatron') {
-      // Megatron Fusion 3-way Dark Energon Barrage
+    if (this.kind === 'kingbreaker') {
+      // Kingbreaker Fusion 3-way Barrage
       for (let ang of [-0.18, 0, 0.18]) {
         const d = dir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), ang);
         this.bullets.fire(origin, d, false, this.cfg.damage, 38, true, false);
@@ -365,7 +365,7 @@ export class TransformerEnemy {
         dir,
         false,
         this.cfg.damage,
-        this.kind === 'bumblebee' ? 42 : 36,
+        this.kind === 'kestrel' ? 42 : 36,
         false,
         false
       );

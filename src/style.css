@@ -61,7 +61,7 @@ html, body {
   pointer-events: none;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   padding: 16px 20px;
 }
 
@@ -483,7 +483,7 @@ html, body {
   border-radius: 6px;
 }
 
-/* Transformer Mode Button */
+/* Shifter Mode Button */
 .hud-transform-btn {
   display: flex;
   align-items: center;
@@ -671,13 +671,6 @@ html, body {
 @media (max-width: 860px), (hover: none) and (pointer: coarse) {
   .hud-touch-controls {
     display: flex;
-  }
-  .hud-bottom-left, .hud-bottom-center, .hud-bottom-right {
-    transform: scale(0.85);
-    transform-origin: bottom;
-  }
-  .hud-bottom-center {
-    display: none;
   }
   .hud-music-player {
     padding: 3px 8px;
@@ -960,8 +953,8 @@ html, body {
   50% { opacity: 0.4; }
 }
 
-/* GTA Wanted Stars & Cockpit / Interior Inspector Overlay */
-.hud-wanted-stars {
+/* Threat Stars & Cockpit / Interior Inspector Overlay */
+.hud-threat-stars {
   font-size: 13px;
   letter-spacing: 2px;
   color: #ffcc00;
@@ -1050,4 +1043,220 @@ html, body {
   font-family: monospace;
   font-size: 10px;
   color: #ffaa00;
+}
+
+/* ==========================================================================
+   Phones & small screens
+   ========================================================================== */
+.modal-touch-help {
+  display: none;
+}
+
+.hud-modal {
+  height: 100dvh;
+}
+
+.hud-modal-card {
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+@media (max-width: 860px), (hover: none) and (pointer: coarse) {
+  #hud-overlay {
+    justify-content: flex-start;
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 8px max(8px, env(safe-area-inset-left));
+  }
+  .hud-top-bar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .hud-brand, .hud-eq-bars, .music-icon, .hud-radar-label, .hud-touch-label, .hud-repair-hint {
+    display: none;
+  }
+  .hud-center-status {
+    align-items: flex-start;
+    order: 1;
+  }
+  .hud-wave-badge {
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 4px 8px;
+  }
+  .hud-threat-stars {
+    margin: 0;
+  }
+  .hud-stats-group {
+    order: 2;
+    gap: 5px;
+    padding: 4px 6px;
+  }
+  .hud-stat-value {
+    font-size: 13px;
+  }
+  .hud-icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+  .hud-music-player {
+    order: 3;
+    min-width: 0;
+  }
+  .hud-music-select {
+    max-width: 150px;
+  }
+  .hud-music-btn {
+    white-space: nowrap;
+  }
+
+  /* Hull card, radar and mode buttons sit under the top bar, clear of the thumbs */
+  .hud-bottom-left, .hud-bottom-right, .hud-bottom-center {
+    bottom: auto;
+    transform: none;
+  }
+  .hud-bottom-left {
+    top: 122px;
+    left: 8px;
+  }
+  .hud-card {
+    min-width: 0;
+    width: 190px;
+    padding: 8px 10px;
+  }
+  .hud-card-title {
+    font-size: 10px;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .hud-card-footer {
+    font-size: 9px;
+    white-space: nowrap;
+  }
+  .hud-bottom-right {
+    top: 122px;
+    right: 8px;
+  }
+  .hud-radar-frame {
+    padding: 5px;
+  }
+  #hud-minimap-canvas {
+    width: 92px;
+    height: 92px;
+  }
+  .hud-bottom-center {
+    top: 206px;
+    left: 8px;
+  }
+  .hud-ordnance-group {
+    padding: 0;
+    gap: 6px;
+    background: none;
+    border: none;
+    backdrop-filter: none;
+  }
+  .hud-gauge-block, .hud-ordnance-group .transform-text {
+    display: none;
+  }
+  .hud-transform-btn {
+    min-height: 40px;
+  }
+
+  .hud-bollywood-callout {
+    top: 40%;
+    width: max-content;
+    max-width: 92vw;
+    padding: 8px 16px;
+    text-align: center;
+  }
+  .callout-text {
+    font-size: 15px;
+    letter-spacing: 1px;
+  }
+  .callout-sparkle {
+    display: none;
+  }
+  .hud-boss-container {
+    position: absolute;
+    top: 256px;
+    padding: 6px 10px;
+  }
+  .hud-boss-warning {
+    display: none;
+  }
+  .hud-boss-name {
+    font-size: 11px;
+  }
+  .cockpit-telemetry-bar {
+    display: none !important;
+  }
+  .cockpit-inspect-card {
+    top: 256px;
+    left: 8px;
+    right: 8px;
+    max-width: none;
+  }
+  .inspect-badge, .inspect-keys {
+    display: none;
+  }
+
+  .hud-touch-controls {
+    bottom: max(20px, env(safe-area-inset-bottom));
+    padding: 0 22px;
+    align-items: flex-end;
+  }
+
+  .hud-modal {
+    padding: 12px;
+  }
+  .hud-modal-card {
+    padding: 20px 16px;
+    justify-content: flex-start;
+  }
+  .modal-badge, .modal-subtitle {
+    letter-spacing: 1px;
+  }
+  .modal-title {
+    font-size: 30px;
+  }
+  .modal-desc {
+    margin-bottom: 16px;
+  }
+  .modal-controls-grid {
+    grid-template-columns: 1fr;
+  }
+  .hud-primary-btn {
+    flex-shrink: 0;
+    padding: 14px 28px;
+  }
+}
+
+/* Short screens: a phone held sideways */
+@media (max-height: 500px) and (max-width: 1000px) {
+  .hud-bottom-left, .hud-bottom-right {
+    top: 76px;
+  }
+  .hud-bottom-center {
+    top: 154px;
+  }
+  .hud-boss-container {
+    top: 62px;
+    width: min(360px, 44vw);
+  }
+  .cockpit-inspect-card {
+    top: 76px;
+    left: 210px;
+    right: 120px;
+  }
+}
+
+/* Touch screens have no keys or mouse to explain, and no cursor to draw */
+@media (hover: none) and (pointer: coarse) {
+  .modal-controls-grid, .hud-aim-reticle {
+    display: none;
+  }
+  .modal-touch-help {
+    display: block;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 18px;
+  }
 }

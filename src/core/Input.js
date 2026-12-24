@@ -29,6 +29,9 @@ export class Input {
     // Touch Virtual Joystick states
     this.touchMove = { active: false, id: null, startX: 0, startY: 0, curX: 0, curY: 0 };
     this.touchAim = { active: false, id: null, startX: 0, startY: 0, curX: 0, curY: 0 };
+    this.touchBoost = false;
+    this.lastTouch = -Infinity; // time of the last touch; phones also send fake mouse events after a tap
+    this.usingTouch = false;
 
     // Keyboard state map
     this.keys = {};
@@ -95,6 +98,8 @@ export class Input {
 
     // Mouse movement
     window.addEventListener('mousemove', (e) => {
+      if (performance.now() - this.lastTouch < 1000) return;
+      this.usingTouch = false;
       if (this.lastClientX !== null) {
         this.mouseDeltaX += e.clientX - this.lastClientX;
         this.mouseDeltaY += e.clientY - this.lastClientY;
@@ -132,10 +137,21 @@ export class Input {
     window.addEventListener('touchmove', (e) => this.handleTouchMove(e), { passive: false });
     window.addEventListener('touchend', (e) => this.handleTouchEnd(e), { passive: false });
     window.addEventListener('touchcancel', (e) => this.handleTouchEnd(e), { passive: false });
+
+    // Hold-to-boost button
+    const boostBtn = document.getElementById('touch-boost-btn');
+    if (boostBtn) {
+      boostBtn.addEventListener('pointerdown', () => { this.touchBoost = true; });
+      for (const type of ['pointerup', 'pointercancel', 'pointerleave']) {
+        boostBtn.addEventListener(type, () => { this.touchBoost = false; });
+      }
+    }
   }
 
   handleTouchStart(e) {
-    if (e.target.closest('button, select, input, a, .hud-modal-card')) return;
+    this.usingTouch = true;
+    this.lastTouch = performance.now();
+    if (e.target.closest('button, select, input, a, .hud-modal')) return;
     const w = window.innerWidth;
     for (let i = 0; i < e.changedTouches.length; i++) {
       const touch = e.changedTouches[i];
@@ -163,7 +179,8 @@ export class Input {
   }
 
   handleTouchMove(e) {
-    e.preventDefault();
+    // Menus must stay scrollable
+    if (!e.target.closest('.hud-modal, select')) e.preventDefault();
     for (let i = 0; i < e.changedTouches.length; i++) {
       const touch = e.changedTouches[i];
       if (this.touchMove.active && touch.identifier === this.touchMove.id) {
@@ -177,7 +194,9 @@ export class Input {
   }
 
   handleTouchEnd(e) {
-    e.preventDefault();
+    this.lastTouch = performance.now();
+    // Cancelling a tap on a button or menu would stop its click from ever firing
+    if (!e.target.closest('button, select, input, a, .hud-modal')) e.preventDefault();
     for (let i = 0; i < e.changedTouches.length; i++) {
       const touch = e.changedTouches[i];
       if (this.touchMove.active && touch.identifier === this.touchMove.id) {
@@ -242,7 +261,8 @@ export class Input {
       this.keys['KeyE'] ||
       this.keys['e'] ||
       this.keys['E'] ||
-      this.keys['Shift']
+      this.keys['Shift'] ||
+      this.touchBoost
     );
 
     // Shoot
@@ -251,17 +271,43 @@ export class Input {
       this.wantsFire = true;
     }
 
+    this.updateKnobs();
+
     // Update mouse aim continuously as camera shifts
-    if (!this.touchAim.active) {
+    if (!this.usingTouch) {
       this.updateMouseAim();
     } else if (playerPos) {
       // Touch aiming offset relative to player
-      const dx = this.touchAim.curX - this.touchAim.startX;
-      const dy = this.touchAim.curY - this.touchAim.startY;
-      if (Math.hypot(dx, dy) > 10) {
-        this.aimPoint.set(playerPos.x + dx * 0.4, 0, playerPos.z + dy * 0.4);
-        this.hasAimPoint = true;
+      let dx = this.touchAim.active ? this.touchAim.curX - this.touchAim.startX : 0;
+      let dy = this.touchAim.active ? this.touchAim.curY - this.touchAim.startY : 0;
+      // Thumb resting or lifted: point the gun straight ahead
+      if (Math.hypot(dx, dy) <= 10) {
+        dx = 0;
+        dy = -60;
       }
+      // Aim relative to the camera, so dragging up always aims away from the viewer
+      const fwd = this.camera.getWorldDirection(new THREE.Vector3());
+      const len = Math.hypot(fwd.x, fwd.z) || 1;
+      const fx = fwd.x / len;
+      const fz = fwd.z / len;
+      this.aimPoint.set(
+        playerPos.x + (-fz * dx - fx * dy) * 0.4,
+        0,
+        playerPos.z + (fx * dx - fz * dy) * 0.4
+      );
+      this.hasAimPoint = true;
+    }
+  }
+
+  // Show where each thumb is on the on-screen sticks
+  updateKnobs() {
+    for (const [id, t] of [['touch-move-knob', this.touchMove], ['touch-aim-knob', this.touchAim]]) {
+      const knob = document.getElementById(id);
+      if (!knob) continue;
+      const dx = t.active ? t.curX - t.startX : 0;
+      const dy = t.active ? t.curY - t.startY : 0;
+      const k = Math.min(1, 34 / (Math.hypot(dx, dy) || 1));
+      knob.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
     }
   }
 
